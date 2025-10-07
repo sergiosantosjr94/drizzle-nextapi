@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { usersTable } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 import z from "zod";
 
@@ -10,7 +11,7 @@ const User = z
     email: z.email(),
   })
   .strict();
-
+// GET USERS
 export async function GET(request: Request) {
   const authorization = request.headers.get("Authorization");
 
@@ -28,6 +29,7 @@ export async function GET(request: Request) {
   });
 }
 
+// POST USERS
 export async function POST(request: Request) {
   const authorization = request.headers.get("Authorization");
 
@@ -74,4 +76,16 @@ export async function POST(request: Request) {
       headers: { "Content-Type": "application/json" },
     });
   }
+}
+
+// DELETE USERS
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const id = Number((await params).id);
+
+  await db.delete(usersTable).where(eq(usersTable.id, id));
+
+  return new Response("Deleted", { status: 204 });
 }
